@@ -6,6 +6,8 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const STORE_KEY = "cat-nightlight-v1";
+  const APP_VERSION = "20261129-5";
+  const APP_VERSION_LABEL = "v5";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const SKINS = [
@@ -1752,6 +1754,59 @@
       }, 420);
     }
   }
+
+  /* ───────────────────────── 版本检查 ───────────────────────── */
+
+  const versionBlocks = $$("[data-version-check]");
+  let versionChecking = false;
+
+  function paintVersion(status, refreshVersion = "") {
+    versionBlocks.forEach((block) => {
+      const label = block.querySelector(".version-check__label");
+      const statusEl = block.querySelector(".version-check__status");
+      const refresh = block.querySelector(".version-check__refresh");
+      if (label) label.textContent = APP_VERSION_LABEL;
+      if (statusEl) statusEl.textContent = status;
+      if (refresh) {
+        if (refreshVersion) {
+          refresh.hidden = false;
+          refresh.href = `?v=${encodeURIComponent(refreshVersion)}`;
+          refresh.textContent = `有新版本 ${refreshVersion}，刷新`;
+        } else {
+          refresh.hidden = true;
+          refresh.removeAttribute("href");
+          refresh.textContent = "有新版本，刷新";
+        }
+      }
+    });
+  }
+
+  async function checkVersion() {
+    if (versionChecking || !versionBlocks.length) return;
+    versionChecking = true;
+    paintVersion("检查中…");
+    try {
+      const response = await fetch(`version.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error("version fetch failed");
+      const data = await response.json();
+      const remoteVersion = String(data.version || "");
+      if (!remoteVersion) throw new Error("empty version");
+      if (remoteVersion === APP_VERSION) {
+        paintVersion("已是最新版本");
+      } else {
+        paintVersion(`发现新版本 ${data.label || remoteVersion}`, remoteVersion);
+      }
+    } catch (err) {
+      paintVersion("没检查到，先这样用也可以");
+    } finally {
+      versionChecking = false;
+    }
+  }
+
+  versionBlocks.forEach((block) => {
+    const button = block.querySelector(".version-check__btn");
+    if (button) button.addEventListener("click", checkVersion);
+  });
 
   /* ───────────────────────── PWA ───────────────────────── */
 

@@ -1,11 +1,11 @@
 /* 猫猫夜灯 · 离线缓存
    只在 HTTPS 或 localhost 下生效；局域网 HTTP 访问时浏览器会自动跳过。 */
-const CACHE = "cat-nightlight-2026-11-29-4";
+const CACHE = "cat-nightlight-2026-11-29-5";
 const ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=20261129-4",
-  "./js/app.js?v=20261129-4",
+  "./css/style.css?v=20261129-5",
+  "./js/app.js?v=20261129-5",
   "./manifest.webmanifest",
   "./assets/fonts/ZCOOLKuaiLe-subset.ttf",
   "./assets/fonts/LXGWWenKai-subset.ttf",
@@ -53,6 +53,17 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith("/version.json")) {
+    event.respondWith(
+      fetch(request, { cache: "no-store" }).catch(
+        () => new Response(JSON.stringify({ version: "" }), {
+          headers: { "Content-Type": "application/json" }
+        })
+      )
+    );
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(
