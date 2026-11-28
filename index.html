@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#22223c">
+  <meta name="description" content="一间不打烊的小房间。摸摸猫，捏捏泡泡，把今天先放一放。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="猫猫夜灯">
+  <title>猫猫夜灯</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home" data-theme="night">
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="#home" aria-label="回到猫猫的房间">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M7.5 14.2C7.5 9.7 11.1 6 15.5 6c4.4 0 8 3.7 8 8.2 0 4.5-3.6 8.1-8 8.1-4.4 0-8-3.6-8-8.1Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m8.4 8.7-1.9-4 4.3 1.7M22.6 8.7l1.9-4-4.3 1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19.7 6.8a8.3 8.3 0 0 1-9.4 10.8 8.1 8.1 0 0 0 12.4-9.1 8 8 0 0 0-3-1.7Z" fill="currentColor" opacity=".9"/>
+            <path d="M12 14.2h.01M19 14.2h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M14.4 17.2c.8.8 2.4.8 3.2 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">猫猫夜灯</span>
+          <span class="brand__sub">不打烊的小房间</span>
+        </span>
+      </a>
+
+      <div class="topbar__right">
+        <span class="today" id="today">今晚</span>
+        <button class="icon-btn theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="切换到白天" title="白天 / 夜晚">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.2 15.6A7.6 7.6 0 0 1 8.4 4.8 8.1 8.1 0 1 0 19.2 15.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M16.8 5.2h.01M19.2 8h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M18.5 5.5l-1.6 1.6M7.1 16.9l-1.6 1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="icon-btn ambient-btn" id="ambientBtn" type="button" aria-pressed="true" aria-label="关掉环境声" title="环境声">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 15.5h10.3a3.8 3.8 0 0 0 .5-7.6 5.2 5.2 0 0 0-9.9-1.1 4.4 4.4 0 0 0-.9 8.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path class="ambient-rain" d="m8.4 18.4-.8 2M12 18.4l-.8 2M15.6 18.4l-.8 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="ambient-slash" d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭声音">
+          <svg class="icon-sound" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9.5v5h3.2l4.1 3.3V6.2L7.2 9.5H4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path class="sound-wave" d="M15 9.1a4.2 4.2 0 0 1 0 5.8M17.8 6.7a7.4 7.4 0 0 1 0 10.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path class="sound-slash" d="m15.2 9.3 5.5 5.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="pages" id="pages">
+      <!-- ───────────────────────── 猫猫 ───────────────────────── -->
+      <section class="page page--home is-active" id="page-home" data-page="home">
+        <div class="room" id="room">
+          <div class="room__wall" aria-hidden="true"></div>
+
+          <div class="window" aria-hidden="true">
+            <div class="window__sky">
+              <span class="moon"></span>
+              <span class="star" style="left:22%;top:18%"></span>
+              <span class="star star--small" style="left:38%;top:36%;animation-delay:-1.3s"></span>
+              <span class="star" style="left:64%;top:13%;animation-delay:-2.1s"></span>
+              <span class="star star--small" style="left:79%;top:31%;animation-delay:-.7s"></span>
+              <span class="cloud cloud--a"></span>
+              <span class="cloud cloud--b"></span>
+              <span class="rain"></span>
+            </div>
+            <span class="window__bar window__bar--v"></span>
+            <span class="window__bar window__bar--h"></span>
+            <div class="windowsill"></div>
+          </div>
+
+          <div class="wall-note" aria-hidden="true">
+            <span class="wall-note__text">今晚<br>也慢慢来</span>
+          </div>
+
+          <button class="lamp" id="lamp" type="button" aria-pressed="true" aria-label="关掉台灯">
+            <span class="lamp__glow"></span>
+            <span class="lamp__shade"></span>
+            <span class="lamp__stem"></span>
+            <span class="lamp__base"></span>
+          </button>
+
+          <button class="gramophone" id="gramophone" type="button" aria-pressed="false" aria-label="留声机：放一张唱片">
+            <span class="gramophone__note" aria-hidden="true">♪</span>
+            <svg viewBox="0 0 100 112" aria-hidden="true">
+              <ellipse cx="50" cy="104" rx="31" ry="6" fill="#17132a" opacity=".32"/>
+              <path d="M47 87C41 66 31 51 18 41" fill="none" stroke="#2b2438" stroke-width="11" stroke-linecap="round"/>
+              <path d="M47 87C41 66 31 51 18 41" fill="none" stroke="#d9a441" stroke-width="7" stroke-linecap="round"/>
+              <path d="M18 41C7 38 1 28 4 17c1-6 6-10 12-11 4 11 12 20 23 25-4 6-11 11-21 10Z" fill="#e6b45a" stroke="#2b2438" stroke-width="3" stroke-linejoin="round"/>
+              <ellipse cx="13" cy="24" rx="7" ry="10" fill="#9c6b3e" opacity=".72"/>
+              <rect x="16" y="86" width="68" height="17" rx="4" fill="#8a5a46" stroke="#2b2438" stroke-width="3"/>
+              <ellipse cx="51" cy="85" rx="27" ry="7.5" fill="#3b3048" stroke="#2b2438" stroke-width="2.5"/>
+              <ellipse class="gramo-record" cx="51" cy="83" rx="21" ry="5.5" fill="#201b2d" stroke="#2b2438" stroke-width="2"/>
+              <ellipse class="gramo-label" cx="51" cy="83" rx="5.5" ry="1.6" fill="#ef8b83"/>
+              <circle cx="51" cy="83" r="1.2" fill="#f7ead0"/>
+              <path d="M77 80c6-1 8-8 3-13l-9-8" fill="none" stroke="#2b2438" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="80" cy="79" r="2.5" fill="#d9a441" stroke="#2b2438" stroke-width="1.5"/>
+              <path d="M84 92c8 0 10 6 7 11" fill="none" stroke="#2b2438" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="90" cy="104" r="3" fill="#d9a441" stroke="#2b2438" stroke-width="1.5"/>
+            </svg>
+            <span class="gramophone__hint">点我放歌</span>
+          </button>
+
+          <div class="floor" aria-hidden="true"></div>
+          <div class="rug" aria-hidden="true"></div>
+          <div class="cushion" aria-hidden="true"></div>
+
+          <div class="cat-wrap skin-orange" id="cat" role="button" tabindex="0" aria-label="摸摸猫猫，按住不放可以呼噜，多摸几下它会翻肚皮">
+            <span class="cat-ground-shadow" aria-hidden="true"></span>
+            <span class="cat-breather" aria-hidden="true">
+              <img class="cat-layer cat-layer--base" id="catBase" src="assets/cats/skin-orange.png" alt="" draggable="false" decoding="async" fetchpriority="high">
+              <img class="cat-layer cat-layer--action" id="catAction" alt="" draggable="false" decoding="async">
+            </span>
+            <span class="cat-hit" id="catHit" aria-hidden="true"></span>
+          </div>
+
+          <div class="speech" id="speech" aria-live="polite">
+            <span id="speechText">你来了。</span>
+          </div>
+
+          <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+          <div class="pet-badge" aria-hidden="true">
+            <span class="pet-badge__heart">♥</span> 呼噜 × <b id="petCount">0</b>
+          </div>
+
+          <svg class="torn" viewBox="0 0 390 26" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 11 16 7 31 13 47 6 63 12 80 8 96 14 112 7 129 12 145 8 161 14 178 6 194 12 210 9 227 14 244 7 260 12 277 8 293 14 310 7 326 12 342 8 358 13 373 7 390 11V26H0Z" fill="#f4e7d0"/>
+          </svg>
+        </div>
+
+        <div class="home-copy">
+          <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span><span id="homeEyebrowText">猫猫值夜班</span></p>
+          <h1 id="homeTitle">今晚不用<br>做什么大事。</h1>
+          <p class="lede">摸猫、捏泡泡、把落叶揉碎。<br>这些也算正事。</p>
+          <button class="skin-tag skin-tag--paper" id="openSkins" type="button">
+            <span class="skin-tag__dot" id="skinDot" aria-hidden="true"></span>
+            换一身毛
+          </button>
+        </div>
+
+        <div class="sticker-grid" aria-label="随手可玩的小东西">
+          <button class="sticker sticker--bubble" type="button" data-open-game="bubble">
+            <span class="sticker__tape" aria-hidden="true"></span>
+            <span class="sticker__text">
+              <b>捏泡泡</b>
+              <small>一整张，想捏哪颗捏哪颗</small>
+            </span>
+            <span class="sticker__art bubble-art" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="is-flat"></i><i></i><i class="is-flat"></i><i></i>
+            </span>
+          </button>
+
+          <button class="sticker sticker--leaf" type="button" data-open-game="leaf">
+            <span class="sticker__tape" aria-hidden="true"></span>
+            <span class="sticker__art leaf-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <path d="M32 4C49 19 51 42 32 60 13 42 15 19 32 4Z" fill="currentColor"/>
+                <path d="M32 9v45M32 24c-7-4-11-9-13-15M32 32c8-4 12-10 14-16M32 41c-7-4-11-8-13-14M32 48c8-4 12-9 14-15" fill="none" stroke="#f4e7d0" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+              </svg>
+            </span>
+            <span class="sticker__text">
+              <b>揉落叶</b>
+              <small>听它碎掉</small>
+            </span>
+          </button>
+
+          <button class="sticker sticker--breath" type="button" data-open-game="breath">
+            <span class="sticker__tape" aria-hidden="true"></span>
+            <span class="sticker__art breath-art" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <path d="M32 8c13 0 24 10 24 23 0 14-11 25-24 25S8 45 8 31C8 18 19 8 32 8Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 6" stroke-linecap="round"/>
+                <path d="M32 19c7 0 13 6 13 13S39 45 32 45 19 39 19 32s6-13 13-13Z" fill="currentColor" opacity=".22"/>
+                <circle cx="32" cy="32" r="6" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="sticker__text">
+              <b>一起呼气</b>
+              <small>四秒吸，六秒呼</small>
+            </span>
+          </button>
+        </div>
+
+        <p class="home-foot">灯亮着。<br>你随时可以回来。<br><span class="home-foot__notice">非商业 · 仅供班级内部</span></p>
+      </section>
+
+      <!-- ───────────────────────── 小玩意 ───────────────────────── -->
+      <section class="page page--play" id="page-play" data-page="play" hidden>
+        <div class="page-inner">
+          <header class="section-head">
+            <p class="eyebrow"><span class="eyebrow__line" aria-hidden="true"></span>手闲下来，脑子也会松一点</p>
+            <h1>小玩意</h1>
+            <p class="lede">挑一个。不用动脑，也不用玩完。</p>
+          </header>
+
+          <div class="game-list">
+            <button class="game-row" type="button" data-open-game="bubble">
+              <span class="game-row__art game-row__art--bubble" aria-hidden="true">
+                <svg viewBox="0 0 80 80">
+                  <g fill="#f3c4bb" stroke="#2b2438" stroke-width="1.6">
+                    <circle cx="22" cy="22" r="10"/><circle cx="44" cy="18" r="8"/><circle cx="63" cy="27" r="9"/>
+                    <circle cx="18" cy="45" r="9"/><circle cx="40" cy="42" r="11"/><circle cx="62" cy="49" r="8"/>
+                    <circle cx="25" cy="66" r="8"/><circle cx="51" cy="67" r="9"/>
+                  </g>
+                  <path d="M35 38c2-2 5-2 7 0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                </svg>
+              </span>
+              <span class="game-row__text">
+                <b>捏泡泡</b>
+                <small>把一整张泡泡纸按瘪，声音很轻。</small>
+                <span class="game-row__meta">已经捏了 <em id="bubbleTotal">0</em> 个</span>
+              </span>
+              <span class="game-row__go" aria-hidden="true">✳</span>
+            </button>
+
+            <button class="game-row" type="button" data-open-game="leaf">
+              <span class="game-row__art game-row__art--leaf" aria-hidden="true">
+                <svg viewBox="0 0 80 80">
+                  <path d="M40 7c20 17 22 42 0 63-22-21-20-46 0-63Z" fill="#d1a04a" stroke="#2b2438" stroke-width="1.8"/>
+                  <path d="M40 12v52M40 28c-8-4-13-10-15-17M40 36c9-4 14-11 16-18M40 46c-8-4-13-9-15-15M40 54c9-4 14-10 16-16" fill="none" stroke="#f4e7d0" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+                  <path d="M54 66c8-3 13-1 17 4" stroke="#c46b4d" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="game-row__text">
+                <b>揉落叶</b>
+                <small>一指头碾过去，秋天就碎了。</small>
+                <span class="game-row__meta">已经揉碎 <em id="leafTotal">0</em> 片</span>
+              </span>
+              <span class="game-row__go" aria-hidden="true">✳</span>
+            </button>
+
+            <button class="game-row" type="button" data-open-game="breath">
+              <span class="game-row__art game-row__art--breath" aria-hidden="true">
+                <svg viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="27" fill="none" stroke="#2b2438" stroke-width="1.6" stroke-dasharray="3 6" stroke-linecap="round"/>
+                  <circle cx="40" cy="40" r="18" fill="#ffd37a" opacity=".55"/>
+                  <circle cx="40" cy="40" r="10" fill="#ffd37a"/>
+                  <path d="M28 40c4-6 8-6 12 0s8 6 12 0" fill="none" stroke="#2b2438" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="game-row__text">
+                <b>一起呼气</b>
+                <small>跟着光走，四秒吸气，六秒呼气。</small>
+                <span class="game-row__meta">大概需要一分钟</span>
+              </span>
+              <span class="game-row__go" aria-hidden="true">✳</span>
+            </button>
+          </div>
+
+          <p class="play-foot">玩到一半走神，也没关系。<br>猫猫不会催你。</p>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── 一封信 ───────────────────────── -->
+      <section class="page page--letter" id="page-letter" data-page="letter" hidden>
+        <div class="page-inner">
+          <div class="letter">
+            <span class="letter__tape" aria-hidden="true"></span>
+            <p class="letter__date" id="letterDate">十一月，某个晚上</p>
+            <h1>给今晚的你</h1>
+            <p>如果今天有点重，就先把它放在门口。</p>
+            <p>这里不用打卡，不用回消息，也不用假装没事。摸一会儿猫，捏几个泡泡，或者只是坐着听雨。</p>
+            <p>你已经很努力了。真的。</p>
+            <p class="letter__sign">—— 你们班的心委</p>
+            <span class="letter__stamp" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>
+                <g fill="currentColor">
+                  <ellipse cx="32" cy="37" rx="11" ry="9"/>
+                  <circle cx="20" cy="27" r="4"/><circle cx="29" cy="23" r="4"/><circle cx="38" cy="23" r="4"/><circle cx="45" cy="28" r="4"/>
+                </g>
+              </svg>
+            </span>
+          </div>
+
+          <div class="note-card">
+            <label class="note-card__label" for="note">写给猫猫一句话</label>
+            <p class="note-card__hint">只存在这台手机里，不会发出去。</p>
+            <textarea id="note" maxlength="120" rows="3" placeholder="今天有点累。 / 猫猫晚安。 / 什么都不写也行。"></textarea>
+            <div class="note-card__foot">
+              <span class="note-card__count"><b id="noteCount">0</b>/120</span>
+              <button class="paper-btn" id="saveNote" type="button">夹进猫猫的本子</button>
+            </div>
+            <p class="note-card__done" id="noteDone" role="status"></p>
+          </div>
+
+          <p class="letter-foot">如果你现在很难受，可以去找一个信任的人，<br>或者去学校心理中心坐坐。不用一个人扛。</p>
+          <p class="letter-foot letter-foot--notice">仅班级内部 · 非商业使用<br>猫猫插画版权归原作者所有</p>
+
+          <details class="credits">
+            <summary>这个小东西是怎么来的</summary>
+            <p>猫猫插画来自网上的两张参考图（小红书原图水印：2642530653 / 6394814796），版权归原作者所有。这里只做班级内部的非商业分享，不用于商业牟利；如果原作者不希望被使用，会立刻撤下。</p>
+            <p>背景环境声和留声机音乐来自用户提供的录音素材，版权归原作者所有；同样只用于班级内部非商业分享。点击、捏泡泡、揉落叶的音效由浏览器现场合成。</p>
+            <p>页面代码、房间和小游戏是另外写的。字体用了开源的站酷快乐体和霞鹜文楷（SIL OFL）。</p>
+            <p>如果你也想给班里做一个，页面里的信可以随时改。它不需要联网，也不会收集任何信息。</p>
+            <p class="credits__small">猫猫夜灯 · 一个不打烊的小房间 · 非商业</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="房间里的几个角落">
+      <button class="tab is-active" type="button" data-tab="home" aria-current="page">
+        <span class="tab__icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path d="M6.5 13.2C6.5 9 9.6 5.8 14 5.8s7.5 3.2 7.5 7.4c0 4.2-3.1 7.3-7.5 7.3s-7.5-3.1-7.5-7.3Z" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M7 8.5 5.7 4.8l3.8 1.5M21 8.5l1.3-3.7-3.8 1.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M11.5 13h.01M16.5 13h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M12.8 16c.7.8 1.7.8 2.4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tab__label">猫猫</span>
+      </button>
+      <button class="tab" type="button" data-tab="play">
+        <span class="tab__icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="8.7" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M14 5.5c2.7 4.8 2.7 12.2 0 17M5.5 14h17" stroke="currentColor" stroke-width="1.2" opacity=".45"/>
+            <path d="M9.3 10.2c1.2-1.3 2.8-1.3 4 0s2.8 1.3 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tab__label">小玩意</span>
+      </button>
+      <button class="tab" type="button" data-tab="letter">
+        <span class="tab__icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="4.5" y="7.5" width="19" height="14" rx="2.2" stroke="currentColor" stroke-width="1.7"/>
+            <path d="m5.5 9 8.5 6 8.5-6" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M20 7.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="tab__label">一封信</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ───────────────────────── 游戏抽屉 ───────────────────────── -->
+  <dialog class="game-sheet" id="gameSheet" aria-labelledby="gameTitle">
+    <div class="game-sheet__bar">
+      <button class="round-btn" id="gameClose" type="button" aria-label="回到房间">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="game-sheet__title">
+        <p id="gameKicker">小玩意</p>
+        <h2 id="gameTitle">捏泡泡</h2>
+      </div>
+      <button class="round-btn round-btn--text" id="gameReset" type="button">重来</button>
+    </div>
+
+    <div class="game-sheet__body">
+      <section class="game-pane" id="game-bubble" data-game="bubble" hidden>
+        <p class="game-lead">按住拖动，会连成一片。</p>
+        <div class="bubble-paper">
+          <div class="bubble-grid" id="bubbleGrid" aria-label="泡泡纸"></div>
+          <p class="game-note" id="bubbleNote">想捏哪颗，就捏哪颗。</p>
+        </div>
+        <p class="game-tip">捏不完也没关系，泡泡纸会一直在这里。</p>
+      </section>
+
+      <section class="game-pane" id="game-leaf" data-game="leaf" hidden>
+        <p class="game-lead">按住叶子来回蹭，听它碎掉。</p>
+        <div class="leaf-field" id="leafField" aria-label="一堆可以揉碎的落叶"></div>
+        <p class="game-note" id="leafNote">这一筐是秋天捡的，随便揉。</p>
+        <p class="game-tip">碎叶子不用扫，猫猫会处理。</p>
+      </section>
+
+      <section class="game-pane game-pane--breath" id="game-breath" data-game="breath" hidden>
+        <p class="game-lead">跟着光走。吸不满，也没关系。</p>
+        <div class="breath-stage">
+          <div class="breath-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="breath-orb" id="breathOrb">
+            <span class="breath-orb__face" aria-hidden="true">
+              <i class="breath-ear breath-ear--l"></i>
+              <i class="breath-ear breath-ear--r"></i>
+              <i class="breath-eye breath-eye--l"></i>
+              <i class="breath-eye breath-eye--r"></i>
+              <i class="breath-mouth"></i>
+            </span>
+          </div>
+          <p class="breath-text" id="breathText">准备好了就开始</p>
+          <p class="breath-count" id="breathCount">六轮，大概一分钟</p>
+        </div>
+        <button class="paper-btn paper-btn--big" id="breathToggle" type="button">开始</button>
+        <p class="game-tip">觉得晕就停下。猫猫也会偷懒。</p>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ───────────────────────── 换毛色 ───────────────────────── -->
+  <dialog class="skin-modal" id="skinModal" aria-labelledby="skinTitle">
+    <div class="skin-panel">
+      <div class="skin-panel__head">
+        <div>
+          <p class="skin-panel__kicker">猫猫的衣柜</p>
+          <h2 id="skinTitle">今天想摸哪只？</h2>
+        </div>
+        <button class="round-btn" id="skinClose" type="button" aria-label="关上衣柜">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="skin-grid" id="skinGrid"></div>
+      <p class="skin-panel__hint">点一下，马上就换。三花猫还藏着几套动作。</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <audio id="ambientAudio" src="assets/audio/rain-loop.m4a" loop preload="none"></audio>
+  <audio id="musicAudio" src="assets/audio/gramophone.m4a" preload="none"></audio>
+
+  <!-- 进门前的说明。只显示一次，也可以在“一封信”的来信说明里再看到。 -->
+  <dialog class="notice-modal" id="noticeModal" aria-labelledby="noticeTitle">
+    <div class="notice-card">
+      <span class="notice-card__tape" aria-hidden="true"></span>
+      <span class="notice-card__stamp" aria-hidden="true">非商业</span>
+      <p class="notice-card__kicker">进门之前，先说一句</p>
+      <h2 id="noticeTitle">这是一个小房间，不是商品。</h2>
+      <p>这个小东西是给班里同学玩的，完全免费，不卖，也不接广告，不用于任何商业牟利。猫猫插画来自网上参考图，背景环境声和留声机音乐来自录音素材，版权都归原作者所有；这里只做班级内部的非商业分享。如果原作者不希望被这样使用，请告诉我，我会立刻换掉。</p>
+      <p class="notice-card__source">参考图来自小红书，原图水印：2642530653 / 6394814796</p>
+      <button class="paper-btn notice-card__btn" id="noticeOk" type="button">知道了，进去坐坐</button>
+      <p class="notice-card__tiny">不收集信息 · 不上传留言 · 只在本机记住你摸过几下</p>
+    </div>
+  </dialog>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
