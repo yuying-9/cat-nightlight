@@ -1,11 +1,11 @@
 /* 猫猫夜灯 · 离线缓存
    只在 HTTPS 或 localhost 下生效；局域网 HTTP 访问时浏览器会自动跳过。 */
-const CACHE = "cat-nightlight-2026-11-29-5";
+const CACHE = "cat-nightlight-2026-11-29-6";
 const ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=20261129-5",
-  "./js/app.js?v=20261129-5",
+  "./css/style.css?v=20261129-6",
+  "./js/app.js?v=20261129-6",
   "./manifest.webmanifest",
   "./assets/fonts/ZCOOLKuaiLe-subset.ttf",
   "./assets/fonts/LXGWWenKai-subset.ttf",
