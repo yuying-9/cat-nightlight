@@ -10,7 +10,7 @@
 
   const SKINS = [
     { id: "orange", name: "橘子", img: "assets/cats/skin-orange.png", dot: "#eaa25c" },
-    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", dot: "#e39a56" },
+    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", thumb: "assets/cats/action-look.png", dot: "#e39a56" },
     { id: "tabby", name: "狸花", img: "assets/cats/skin-tabby.png", dot: "#b99b79" },
     { id: "cow", name: "奶牛", img: "assets/cats/skin-cow.png", dot: "#f7efdf" },
     { id: "sesame", name: "芝麻", img: "assets/cats/skin-sesame.png", dot: "#46405b" },
@@ -280,17 +280,53 @@
 
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = 1500 + Math.random() * 1800;
-      bp.Q.value = 0.7;
+      bp.frequency.value = 900 + Math.random() * 900;
+      bp.Q.value = 0.55;
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.frequency.value = 5200;
+      lp.frequency.value = 3000;
 
       const gain = ctx.createGain();
-      gain.gain.value = 0.16 + Math.random() * 0.07;
+      gain.gain.value = 0.075 + Math.random() * 0.035;
 
       src.connect(bp).connect(lp).connect(gain).connect(master);
+      src.start(t);
+    }
+
+    function squish() {
+      if (muted) return;
+      if (!ensure()) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(180, t);
+      osc.frequency.exponentialRampToValueAtTime(85, t + 0.12);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.055, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      osc.connect(gain).connect(master);
+      osc.start(t);
+      osc.stop(t + 0.18);
+    }
+
+    function whoosh() {
+      if (muted) return;
+      if (!ensure()) return;
+      const t = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(0.36);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(600, t);
+      bp.frequency.exponentialRampToValueAtTime(2200, t + 0.28);
+      bp.Q.value = 0.7;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.04, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      src.connect(bp).connect(gain).connect(master);
       src.start(t);
     }
 
@@ -358,7 +394,7 @@
       }
     });
 
-    return { startPurr, stopPurr, pop, crunch, click, chirp, chime, setMuted, unlock };
+    return { startPurr, stopPurr, pop, crunch, squish, whoosh, click, chirp, chime, setMuted, unlock };
   })();
 
   /* ───────────────────────── 小工具 ───────────────────────── */
@@ -465,7 +501,7 @@
       Sound.unlock();
       Sound.setMuted(state.muted);
       if (state.muted) {
-        if (ambientAudio) ambientAudio.pause();
+        stopAmbient();
         if (musicPlaying) {
           if (musicAudio) musicAudio.pause();
           musicPlaying = false;
@@ -474,7 +510,6 @@
       } else if (state.ambientOn) {
         startAmbient();
       }
-      applyAmbientVolume();
       saveState();
       syncSoundBtn();
       showToast(state.muted ? "安静模式。猫猫还在。" : "声音开了。猫猫在呢。", 1800);
@@ -488,6 +523,7 @@
   const themeBtn = $("#themeBtn");
   const gramophone = $("#gramophone");
   const ambientAudio = $("#ambientAudio");
+  const dayAudio = $("#dayAudio");
   const musicAudio = $("#musicAudio");
   const wallNoteText = $(".wall-note__text");
   const homeEyebrowText = $("#homeEyebrowText");
@@ -497,25 +533,79 @@
   let musicPlaying = false;
   let audioStarted = false;
 
-  function ambientVolume() {
-    return state.theme === "day" ? 0.2 : 0.3;
+  function bgmForTheme() {
+    return state.theme === "day" ? dayAudio : ambientAudio;
   }
 
-  function applyAmbientVolume() {
-    if (!ambientAudio) return;
-    ambientAudio.volume = musicPlaying ? 0.075 : ambientVolume();
+  function otherBgm() {
+    return state.theme === "day" ? ambientAudio : dayAudio;
+  }
+
+  function ambientVolume() {
+    return state.theme === "day" ? 0.24 : 0.3;
+  }
+
+  function fadeTo(audio, target, ms = 260, pauseAtEnd = false) {
+    if (!audio) return;
+    window.clearInterval(audio._fadeTimer);
+    const from = audio.volume;
+    const started = performance.now();
+    audio._fadeTimer = window.setInterval(() => {
+      const p = Math.min(1, (performance.now() - started) / ms);
+      audio.volume = from + (target - from) * p;
+      if (p >= 1) {
+        window.clearInterval(audio._fadeTimer);
+        audio._fadeTimer = null;
+        if (pauseAtEnd) audio.pause();
+      }
+    }, 25);
+  }
+
+  function startTrack(track) {
+    if (!track) return;
+    track.volume = 0;
+    track.play()
+      .then(() => fadeTo(track, ambientVolume(), 360))
+      .catch(() => {});
+  }
+
+  function stopTrack(track) {
+    if (!track) return;
+    fadeTo(track, 0, 200, true);
   }
 
   function startAmbient() {
-    if (!ambientAudio || !state.ambientOn || state.muted) return;
-    applyAmbientVolume();
-    if (ambientAudio.paused) {
-      ambientAudio.play().catch(() => {});
-    }
+    if (!state.ambientOn || state.muted || musicPlaying) return;
+    const current = bgmForTheme();
+    const previous = otherBgm();
+    stopTrack(previous);
+    if (!current) return;
+    if (current.paused) startTrack(current);
+    else fadeTo(current, ambientVolume(), 300);
   }
 
-  function stopAmbient() {
-    if (ambientAudio) ambientAudio.pause();
+  function stopAmbient(immediate = false) {
+    if (immediate) {
+      [ambientAudio, dayAudio].forEach((audio) => {
+        if (!audio) return;
+        window.clearInterval(audio._fadeTimer);
+        audio._fadeTimer = null;
+        audio.volume = 0;
+        audio.pause();
+      });
+      return;
+    }
+    stopTrack(ambientAudio);
+    stopTrack(dayAudio);
+  }
+
+  function switchBgm() {
+    if (!state.ambientOn || state.muted || musicPlaying) return;
+    stopTrack(otherBgm());
+    const current = bgmForTheme();
+    if (!current) return;
+    if (current.paused) startTrack(current);
+    else fadeTo(current, ambientVolume(), 300);
   }
 
   function syncAmbientBtn() {
@@ -546,11 +636,11 @@
         : "今晚不用<br>做什么大事。";
     }
     syncThemeBtn();
-    applyAmbientVolume();
+    switchBgm();
     saveState();
     if (announce) {
       Sound.click();
-      showToast(state.theme === "day" ? "白天了。窗外的雨小了一点。" : "夜晚了。灯还亮着。", 1800);
+      showToast(state.theme === "day" ? "白天了。换一首轻的。" : "夜晚了。雨声回来了。", 1800);
     }
   }
 
@@ -572,20 +662,20 @@
       musicAudio.pause();
       musicPlaying = false;
       syncGramophone();
-      applyAmbientVolume();
+      startAmbient();
       return;
     }
     if (musicAudio.ended || (musicAudio.duration && musicAudio.currentTime > musicAudio.duration - 0.2)) {
       musicAudio.currentTime = 0;
     }
+    stopAmbient(true);
     musicAudio.volume = 0.55;
     musicPlaying = true;
     syncGramophone();
-    applyAmbientVolume();
     musicAudio.play().catch(() => {
       musicPlaying = false;
       syncGramophone();
-      applyAmbientVolume();
+      startAmbient();
       showToast("留声机还没转起来，再点一次。", 2200);
     });
   }
@@ -619,12 +709,12 @@
     musicAudio.addEventListener("ended", () => {
       musicPlaying = false;
       syncGramophone();
-      applyAmbientVolume();
+      startAmbient();
     });
     musicAudio.addEventListener("error", () => {
       musicPlaying = false;
       syncGramophone();
-      applyAmbientVolume();
+      startAmbient();
     });
   }
 
@@ -637,14 +727,14 @@
   document.addEventListener("click", onFirstGesture);
 
   document.addEventListener("visibilitychange", () => {
-    if (!ambientAudio) return;
     if (document.hidden) {
-      ambientAudio.pause();
+      stopAmbient();
       if (musicAudio && musicPlaying) musicAudio.pause();
     } else if (!state.muted) {
-      if (state.ambientOn) startAmbient();
       if (musicPlaying && musicAudio) {
         musicAudio.play().catch(() => {});
+      } else if (state.ambientOn) {
+        startAmbient();
       }
     }
   });
@@ -704,9 +794,11 @@
   }
 
   let actionTimer = null;
+  let actionToken = 0;
   let bellyUntil = 0;
 
   function clearAction() {
+    actionToken += 1;
     window.clearTimeout(actionTimer);
     actionTimer = null;
     if (catAction) catAction.classList.remove("is-on");
@@ -716,10 +808,22 @@
   function setAction(name, duration = 0) {
     if (!catAction || state.skin !== "calico") return false;
     const src = `assets/cats/action-${name}.png`;
+    const token = ++actionToken;
     preloadImage(src);
-    if (catAction.getAttribute("src") !== src) catAction.src = src;
-    catAction.classList.add("is-on");
-    catEl.classList.add("has-action");
+    const show = () => {
+      if (token !== actionToken) return;
+      catAction.classList.add("is-on");
+      catEl.classList.add("has-action");
+    };
+    if (catAction.getAttribute("src") !== src) {
+      catAction.classList.remove("is-on");
+      catEl.classList.remove("has-action");
+      catAction.src = src;
+      if (catAction.complete && catAction.naturalWidth) show();
+      else catAction.addEventListener("load", show, { once: true });
+    } else {
+      show();
+    }
     window.clearTimeout(actionTimer);
     if (duration > 0) {
       actionTimer = window.setTimeout(() => {
@@ -736,6 +840,7 @@
     window.clearTimeout(poseTimer);
     actionTimer = null;
     bellyUntil = 0;
+    actionToken += 1;
     if (catAction) {
       catAction.classList.remove("is-on");
       catAction.removeAttribute("src");
@@ -744,7 +849,8 @@
     SKINS.forEach((s) => catEl.classList.remove(`skin-${s.id}`));
     catEl.classList.add(`skin-${skin.id}`);
     if (catBase) {
-      catBase.src = skin.id === "calico" ? "assets/cats/action-sit.png" : skin.img;
+      // 三花用“抬头坐”这张，四只爪子都在；原来的 action-sit 在网格底边被裁掉了脚。
+      catBase.src = skin.id === "calico" ? "assets/cats/action-look.png" : skin.img;
     }
     catEl.setAttribute(
       "aria-label",
@@ -781,6 +887,17 @@
   }
 
   const heartColors = ["#ef8b83", "#ffd37a", "#a9cbbd", "#f3a6b8", "#f7ead0"];
+
+  function spawnRipple(clientX, clientY) {
+    if (!room || !heartsEl) return;
+    const rect = room.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "pet-ripple";
+    ripple.style.left = `${clientX - rect.left}px`;
+    ripple.style.top = `${clientY - rect.top}px`;
+    heartsEl.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  }
 
   function spawnHearts(clientX, clientY, count = 1) {
     if (!heartsEl || !room) return;
@@ -854,11 +971,13 @@
     petting = true;
     petStart = performance.now();
     lastHeartAt = petStart;
-    catEl.classList.add("is-happy");
+    catEl.classList.add("is-pressing", "is-happy");
+    window.setTimeout(() => catEl.classList.remove("is-pressing"), 130);
+    spawnRipple(event.clientX, event.clientY);
     window.clearTimeout(happyTimer);
     Sound.startPurr();
     addPet(1);
-    spawnHearts(event.clientX, event.clientY, 2);
+    spawnHearts(event.clientX, event.clientY, 3);
     buzz(6);
     if (state.skin === "calico" && performance.now() > bellyUntil) setAction("groom");
     registerPetTap();
@@ -879,6 +998,7 @@
     petting = false;
     const duration = performance.now() - petStart;
     const now = performance.now();
+    catEl.classList.remove("is-pressing");
     Sound.stopPurr();
     window.clearTimeout(happyTimer);
     if (now > bellyUntil) {
@@ -932,7 +1052,9 @@
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       const center = catCenter();
-      catEl.classList.add("is-happy");
+      catEl.classList.add("is-pressing", "is-happy");
+      window.setTimeout(() => catEl.classList.remove("is-pressing"), 130);
+      spawnRipple(center.x, center.y);
       Sound.startPurr();
       addPet(3);
       spawnHearts(center.x, center.y, 4);
@@ -979,7 +1101,7 @@
   /* 开场 */
   updatePetCount();
   applySkin(state.skin);
-  window.setTimeout(preloadAllCatImages, 1400);
+  window.setTimeout(preloadAllCatImages, 450);
   window.setTimeout(() => {
     showSpeech("你来了。", 5200);
   }, reduceMotion ? 200 : 750);
@@ -1002,7 +1124,7 @@
       btn.setAttribute("aria-pressed", String(active));
       btn.innerHTML = `
         <span class="skin-choice__thumb">
-          <img src="${skin.img}" alt="" loading="lazy" draggable="false">
+          <img src="${skin.thumb || skin.img}" alt="" loading="lazy" draggable="false">
         </span>
         <span class="skin-choice__name">${skin.name}</span>`;
       btn.addEventListener("click", () => {
@@ -1044,7 +1166,9 @@
   const gameMeta = {
     bubble: { kicker: "不用捏完，捏几个也行", title: "捏泡泡", reset: "换一张" },
     leaf: { kicker: "秋天捡的，随便揉", title: "揉落叶", reset: "再倒一筐" },
-    breath: { kicker: "四秒吸气，六秒呼气", title: "一起呼气", reset: "重来" }
+    breath: { kicker: "四秒吸气，六秒呼气", title: "一起呼气", reset: "重来" },
+    squish: { kicker: "软乎乎，不会坏", title: "捏软糖", reset: "换一颗" },
+    dandelion: { kicker: "吹一口气", title: "吹蒲公英", reset: "再长一朵" }
   };
 
   let currentGame = null;
@@ -1063,6 +1187,8 @@
     if (name === "bubble") buildBubbles();
     if (name === "leaf") buildLeaves();
     if (name === "breath") resetBreath(true);
+    if (name === "squish") buildSquish();
+    if (name === "dandelion") buildDandelion();
     Sound.unlock();
     Sound.click();
   }
@@ -1102,6 +1228,8 @@
       if (currentGame === "bubble") buildBubbles();
       if (currentGame === "leaf") buildLeaves();
       if (currentGame === "breath") resetBreath();
+      if (currentGame === "squish") buildSquish();
+      if (currentGame === "dandelion") buildDandelion();
       Sound.click();
     });
   }
@@ -1422,6 +1550,144 @@
       if (breathRunning) stopBreath();
       else startBreath();
     });
+  }
+
+  /* ───────────────────────── 捏软糖 ───────────────────────── */
+
+  const squishBlob = $("#squishBlob");
+  const squishTotal = $("#squishTotal");
+  let squishCount = 0;
+  let squishPressing = false;
+
+  function buildSquish() {
+    squishCount = 0;
+    if (squishTotal) squishTotal.textContent = "0";
+    if (squishBlob) {
+      squishBlob.classList.remove("is-pressed");
+      squishBlob.style.setProperty("--sx", "0px");
+      squishBlob.style.setProperty("--sy", "0px");
+      squishBlob.style.setProperty("--sx-scale", "1");
+      squishBlob.style.setProperty("--sy-scale", "1");
+    }
+  }
+
+  function squishOnce() {
+    squishCount += 1;
+    if (squishTotal) squishTotal.textContent = String(squishCount);
+    Sound.squish();
+    buzz(5);
+  }
+
+  if (squishBlob) {
+    squishBlob.addEventListener(
+      "pointerdown",
+      (event) => {
+        squishPressing = true;
+        squishBlob.classList.add("is-pressed");
+        if (event.cancelable) event.preventDefault();
+        try { squishBlob.setPointerCapture(event.pointerId); } catch (err) {}
+        squishOnce();
+      },
+      { passive: false }
+    );
+    squishBlob.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!squishPressing) return;
+        const rect = squishBlob.getBoundingClientRect();
+        const dx = Math.max(-24, Math.min(24, (event.clientX - (rect.left + rect.width / 2)) * 0.28));
+        const dy = Math.max(-18, Math.min(18, (event.clientY - (rect.top + rect.height / 2)) * 0.22));
+        squishBlob.style.setProperty("--sx", `${dx.toFixed(1)}px`);
+        squishBlob.style.setProperty("--sy", `${dy.toFixed(1)}px`);
+        squishBlob.style.setProperty("--sx-scale", String(1 + Math.abs(dx) / 260));
+        squishBlob.style.setProperty("--sy-scale", String(1 - Math.abs(dy) / 900));
+      },
+      { passive: true }
+    );
+    const release = () => {
+      squishPressing = false;
+      if (!squishBlob) return;
+      squishBlob.classList.remove("is-pressed");
+      squishBlob.style.setProperty("--sx", "0px");
+      squishBlob.style.setProperty("--sy", "0px");
+      squishBlob.style.setProperty("--sx-scale", "1");
+      squishBlob.style.setProperty("--sy-scale", "1");
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    squishBlob.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      squishBlob.classList.add("is-pressed");
+      window.setTimeout(() => squishBlob.classList.remove("is-pressed"), 150);
+      squishOnce();
+    });
+  }
+
+  /* ───────────────────────── 吹蒲公英 ───────────────────────── */
+
+  const dandelionStage = $("#dandelionStage");
+  const dandelionSeeds = $("#dandelionSeeds");
+  const dandelionLeft = $("#dandelionLeft");
+  const dandelionBlow = $("#dandelionBlow");
+  let dandelionRemaining = 24;
+  const dandelionSeedNodes = [];
+
+  function buildDandelion() {
+    if (!dandelionSeeds) return;
+    dandelionSeeds.innerHTML = "";
+    dandelionSeedNodes.length = 0;
+    dandelionRemaining = 24;
+    if (dandelionLeft) dandelionLeft.textContent = "24";
+    if (dandelionBlow) dandelionBlow.textContent = "吹一下";
+    for (let i = 0; i < 24; i += 1) {
+      const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.15;
+      const radius = 46 + Math.random() * 62;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+      const seed = document.createElement("span");
+      seed.className = "dandelion-seed";
+      seed.style.left = `calc(50% + ${x.toFixed(1)}px)`;
+      seed.style.top = `calc(41% + ${y.toFixed(1)}px)`;
+      seed.style.setProperty("--angle", `${(angle * 180) / Math.PI + 90}deg`);
+      seed.style.setProperty("--dx", `${(Math.cos(angle) * 80).toFixed(0)}px`);
+      seed.style.setProperty("--dy", `${(Math.sin(angle) * 80 - 20).toFixed(0)}px`);
+      dandelionSeeds.appendChild(seed);
+      dandelionSeedNodes.push(seed);
+    }
+  }
+
+  function blowDandelion() {
+    if (!dandelionSeeds) return;
+    if (dandelionRemaining <= 0) {
+      buildDandelion();
+      Sound.click();
+      return;
+    }
+    const alive = dandelionSeedNodes.filter((seed) => !seed.classList.contains("is-blown"));
+    const count = Math.min(alive.length, 3 + Math.floor(Math.random() * 3));
+    for (let i = 0; i < count; i += 1) {
+      const seed = alive[i];
+      seed.classList.add("is-blown");
+      window.setTimeout(() => seed.remove(), 800);
+    }
+    dandelionRemaining = Math.max(0, dandelionRemaining - count);
+    if (dandelionLeft) dandelionLeft.textContent = String(dandelionRemaining);
+    Sound.whoosh();
+    if (dandelionRemaining === 0) {
+      if (dandelionBlow) dandelionBlow.textContent = "再长一朵";
+      Sound.chime();
+    }
+  }
+
+  if (dandelionStage) {
+    dandelionStage.addEventListener("pointerdown", (event) => {
+      if (event.cancelable) event.preventDefault();
+      blowDandelion();
+    });
+  }
+  if (dandelionBlow) {
+    dandelionBlow.addEventListener("click", blowDandelion);
   }
 
   /* ───────────────────────── 给猫猫留句话 ───────────────────────── */
