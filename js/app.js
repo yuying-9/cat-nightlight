@@ -288,7 +288,7 @@
       lp.frequency.value = 3000;
 
       const gain = ctx.createGain();
-      gain.gain.value = 0.075 + Math.random() * 0.035;
+      gain.gain.value = 0.09 + Math.random() * 0.04;
 
       src.connect(bp).connect(lp).connect(gain).connect(master);
       src.start(t);
