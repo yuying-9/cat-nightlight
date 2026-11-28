@@ -11,10 +11,16 @@
 
 ## 手机打开（公网）
 
-当前临时公网地址：
+永久地址（GitHub Pages）：
 
 ```text
-https://turn-pregnancy-assistant-vertex.trycloudflare.com/
+https://yuying-9.github.io/cat-nightlight/
+```
+
+源码仓库：
+
+```text
+https://github.com/yuying-9/cat-nightlight
 ```
 
 手机用流量或任意 Wi-Fi 都能打开。第一次加载完成后：
@@ -22,9 +28,9 @@ https://turn-pregnancy-assistant-vertex.trycloudflare.com/
 - iPhone Safari：分享 → **添加到主屏幕**
 - Android Chrome：菜单 → **安装应用 / 添加到主屏幕**
 
-页面会把 8MB 左右的图片、字体和音频缓存下来；缓存完成后再从桌面打开，即使电脑和临时隧道关了也能离线使用。
+页面会把 8MB 左右的图片、字体和音频缓存下来；缓存完成后再从桌面打开，即使断网也能离线使用。
 
-> 这是 Cloudflare 的临时隧道，不是永久域名；电脑或隧道进程关掉后，**第一次**打开这个网址会失效。要给全班长期分享，建议部署到 GitHub Pages / Cloudflare Pages（见文末）。
+> 仓库是公开的，页面、插画和音频都可以被访问；已写明仅班级内部非商业使用、版权归原作者。不要拿去做商业用途。
 
 ---
 
@@ -92,15 +98,23 @@ ipconfig
 
 ---
 
-## 发布到公网（可选）
+## 已经部署
 
-这个页面是纯静态的，不需要服务器端：
+这个页面是纯静态的，现在托管在 GitHub Pages：
 
-1. 把整个 `猫猫夜灯/` 文件夹拖到 **Cloudflare Pages** 或 **Netlify Drop**；
-2. 或者推到一个 GitHub 仓库，开 **GitHub Pages**；
-3. 拿到 HTTPS 链接后，手机浏览器会多出“添加到主屏幕”，离线缓存也会生效。
+```text
+https://yuying-9.github.io/cat-nightlight/
+```
 
-注意：`sw.js` 只会在 HTTPS 或 `localhost` 下注册。局域网 HTTP 也能玩，但没有离线缓存。
+修改后更新：
+
+```powershell
+git add .
+git commit -m "更新猫猫夜灯"
+git push
+```
+
+GitHub Pages 会自动重新构建，通常一两分钟。`sw.js` 只有在 HTTPS 或 `localhost` 下注册；局域网 HTTP 也能玩，但没有离线缓存。
 
 ---
 
