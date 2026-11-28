@@ -6,13 +6,13 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const STORE_KEY = "cat-nightlight-v1";
-  const APP_VERSION = "20261129-5";
-  const APP_VERSION_LABEL = "v5";
+  const APP_VERSION = "20261129-6";
+  const APP_VERSION_LABEL = "v6";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const SKINS = [
     { id: "orange", name: "橘子", img: "assets/cats/skin-orange.png", dot: "#eaa25c" },
-    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", thumb: "assets/cats/action-look.png", dot: "#e39a56" },
+    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", thumb: "assets/cats/action-face.png", dot: "#e39a56" },
     { id: "tabby", name: "狸花", img: "assets/cats/skin-tabby.png", dot: "#b99b79" },
     { id: "cow", name: "奶牛", img: "assets/cats/skin-cow.png", dot: "#f7efdf" },
     { id: "sesame", name: "芝麻", img: "assets/cats/skin-sesame.png", dot: "#46405b" },
@@ -22,7 +22,7 @@
     { id: "ragdoll", name: "布偶", img: "assets/cats/skin-ragdoll.png", dot: "#8b6d5e" }
   ];
 
-  const CALICO_ACTIONS = ["sit", "groom", "wave", "belly", "cheer", "look", "fish", "ball"];
+  const CALICO_ACTIONS = ["face", "groom", "wave", "belly", "cheer", "look", "fish", "ball"];
   const preloaded = new Set();
 
   function preloadImage(src) {
@@ -851,8 +851,8 @@
     SKINS.forEach((s) => catEl.classList.remove(`skin-${s.id}`));
     catEl.classList.add(`skin-${skin.id}`);
     if (catBase) {
-      // 三花用“抬头坐”这张，四只爪子都在；原来的 action-sit 在网格底边被裁掉了脚。
-      catBase.src = skin.id === "calico" ? "assets/cats/action-look.png" : skin.img;
+      // 三花用“蹭脸坐”这张，前爪完整；原来的 action-sit / look 都在网格底边被裁掉了脚。
+      catBase.src = skin.id === "calico" ? "assets/cats/action-face.png" : skin.img;
     }
     catEl.setAttribute(
       "aria-label",
@@ -981,7 +981,6 @@
     addPet(1);
     spawnHearts(event.clientX, event.clientY, 3);
     buzz(6);
-    if (state.skin === "calico" && performance.now() > bellyUntil) setAction("groom");
     registerPetTap();
   }
 
@@ -1011,12 +1010,8 @@
     let quick = false;
     if (duration < 260 && now > bellyUntil) {
       quick = true;
-      if (state.skin === "calico") {
-        setAction("wave", 650);
-      } else {
-        catEl.classList.add("is-pawing");
-        window.setTimeout(() => catEl.classList.remove("is-pawing"), 560);
-      }
+      catEl.classList.add("is-pawing");
+      window.setTimeout(() => catEl.classList.remove("is-pawing"), 560);
     }
 
     if (!quick && state.skin === "calico" && now > bellyUntil) {
@@ -1060,11 +1055,7 @@
       Sound.startPurr();
       addPet(3);
       spawnHearts(center.x, center.y, 4);
-      if (state.skin === "calico" && performance.now() > bellyUntil) {
-        setAction(pick(["groom", "wave", "cheer"]), 900);
-      } else {
-        catEl.classList.add("is-pawing");
-      }
+      catEl.classList.add("is-pawing");
       const belly = registerPetTap();
       if (!belly) showSpeech(pick(speechLines.pet));
       window.setTimeout(() => {
