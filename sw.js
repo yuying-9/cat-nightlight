@@ -1,11 +1,11 @@
 /* 猫猫夜灯 · 离线缓存
    只在 HTTPS 或 localhost 下生效；局域网 HTTP 访问时浏览器会自动跳过。 */
-const CACHE = "cat-nightlight-2026-11-29-6";
+const CACHE = "cat-nightlight-2026-11-29-7";
 const ASSETS = [
   "./",
   "./index.html",
-  "./css/style.css?v=20261129-6",
-  "./js/app.js?v=20261129-6",
+  "./css/style.css?v=20261129-7",
+  "./js/app.js?v=20261129-7",
   "./manifest.webmanifest",
   "./assets/fonts/ZCOOLKuaiLe-subset.ttf",
   "./assets/fonts/LXGWWenKai-subset.ttf",
@@ -21,14 +21,6 @@ const ASSETS = [
   "./assets/cats/skin-blue.png",
   "./assets/cats/skin-silver.png",
   "./assets/cats/skin-ragdoll.png",
-  "./assets/cats/action-sit.png",
-  "./assets/cats/action-groom.png",
-  "./assets/cats/action-wave.png",
-  "./assets/cats/action-belly.png",
-  "./assets/cats/action-cheer.png",
-  "./assets/cats/action-look.png",
-  "./assets/cats/action-fish.png",
-  "./assets/cats/action-ball.png",
   "./assets/audio/rain-loop.m4a",
   "./assets/audio/day-loop.m4a",
   "./assets/audio/gramophone.m4a"
