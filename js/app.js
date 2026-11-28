@@ -6,13 +6,13 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const STORE_KEY = "cat-nightlight-v1";
-  const APP_VERSION = "20261129-6";
-  const APP_VERSION_LABEL = "v6";
+  const APP_VERSION = "20261129-7";
+  const APP_VERSION_LABEL = "v7";
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const SKINS = [
     { id: "orange", name: "橘子", img: "assets/cats/skin-orange.png", dot: "#eaa25c" },
-    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", thumb: "assets/cats/action-face.png", dot: "#e39a56" },
+    { id: "calico", name: "三花", img: "assets/cats/skin-calico.png", dot: "#e39a56" },
     { id: "tabby", name: "狸花", img: "assets/cats/skin-tabby.png", dot: "#b99b79" },
     { id: "cow", name: "奶牛", img: "assets/cats/skin-cow.png", dot: "#f7efdf" },
     { id: "sesame", name: "芝麻", img: "assets/cats/skin-sesame.png", dot: "#46405b" },
@@ -22,7 +22,8 @@
     { id: "ragdoll", name: "布偶", img: "assets/cats/skin-ragdoll.png", dot: "#8b6d5e" }
   ];
 
-  const CALICO_ACTIONS = ["face", "groom", "wave", "belly", "cheer", "look", "fish", "ball"];
+  // 九只猫现在都来自同一张干净原图；不再用旧动作表里被裁掉脚的动作图。
+  const CALICO_ACTIONS = [];
   const preloaded = new Set();
 
   function preloadImage(src) {
@@ -851,8 +852,7 @@
     SKINS.forEach((s) => catEl.classList.remove(`skin-${s.id}`));
     catEl.classList.add(`skin-${skin.id}`);
     if (catBase) {
-      // 三花用“蹭脸坐”这张，前爪完整；原来的 action-sit / look 都在网格底边被裁掉了脚。
-      catBase.src = skin.id === "calico" ? "assets/cats/action-face.png" : skin.img;
+      catBase.src = skin.img;
     }
     catEl.setAttribute(
       "aria-label",
@@ -941,9 +941,7 @@
     const isCalico = state.skin === "calico";
     const hold = isCalico ? 5200 : 1600;
     bellyUntil = performance.now() + hold;
-    catEl.classList.add("is-happy");
-    if (isCalico) setAction("belly", hold);
-    else catEl.classList.add("is-rolling");
+    catEl.classList.add("is-happy", "is-rolling");
     showSpeech(isCalico ? "肚皮都给你了。" : "翻了个身。", 4600);
     const center = catCenter();
     spawnHearts(center.x, center.y, 9);
@@ -951,7 +949,6 @@
     poseTimer = window.setTimeout(() => {
       catEl.classList.remove("is-rolling");
       if (performance.now() >= bellyUntil) {
-        if (isCalico) clearAction();
         if (!petting) catEl.classList.remove("is-happy");
         showSpeech("翻回来啦。", 3000);
       }
